@@ -8,7 +8,7 @@ App em React Native com Expo (SDK 58), Expo Router, TanStack Query e Zustand.
 2. Crie `apps/mobile/.env` a partir do `.env.example` com o **IP da sua máquina na rede local**, por exemplo `EXPO_PUBLIC_API_URL="http://192.168.0.10:3333"`. No emulador Android use `http://10.0.2.2:3333`. Sem o `.env`, o app tenta o IP da máquina que roda o Expo.
 3. Da raiz: `pnpm mobile start` e leia o QR code com o app **Expo Go** (Android ou iOS, celular na mesma rede Wi‑Fi).
 
-Testes: `pnpm mobile test` · Tipos: `pnpm mobile typecheck`
+Testes: `pnpm mobile test` · Tipos: `pnpm mobile typecheck` · Lint de acessibilidade: `pnpm mobile lint`
 
 ## Telas
 
@@ -34,6 +34,10 @@ Testes: `pnpm mobile test` · Tipos: `pnpm mobile typecheck`
 - Com **leitor de tela ligado**, o mapa mostra um aviso com atalho para a lista.
 - Mensagens de erro e confirmações são anunciadas (`accessibilityLiveRegion` / `announceForAccessibility`).
 - Expressões regionais são opcionais; o leitor de tela sempre recebe a versão clara do texto.
+- **Fonte para dislexia** (OpenDyslexic, em `assets/fonts`, com a licença ao lado): troca a fonte de todos os textos, títulos e abas, com mais espaço entre linhas.
+- **Pictogramas** de apoio (ligados por padrão): cadeira de rodas, olho, ouvido, cabeça com lâmpada e mão com coração para as categorias; polegar para cima, para baixo e interrogação para Sim, Não e Não sei. Aparecem sempre junto do texto e ficam escondidos do leitor de tela.
+- **Lint de acessibilidade:** `eslint-plugin-react-native-a11y` com todas as regras como erro (`eslint.config.js`), rodando no CI. Todo elemento com `accessibilityLabel` também tem `accessibilityHint`, e imagens ignoram a inversão de cores do sistema.
+- **Testes de contraste** (`src/__tests__/a11y-options.test.tsx`): as duas paletas são verificadas contra os critérios 1.4.3 (texto ≥ 4,5:1) e 1.4.11 (componentes ≥ 3:1) da WCAG.
 
 ## Privacidade
 

@@ -9,6 +9,10 @@ interface SettingsState {
   largeText: boolean
   /** Usa expressões regionais nos títulos ("Oxe, esse lugar tá acessível?") */
   regionalLanguage: boolean
+  /** Fonte OpenDyslexic, que ajuda algumas pessoas com dislexia a ler */
+  dyslexicFont: boolean
+  /** Pictogramas de apoio ao lado das categorias e respostas (deficiência cognitiva) */
+  pictograms: boolean
   set: (patch: Partial<Omit<SettingsState, 'set'>>) => void
 }
 
@@ -18,6 +22,8 @@ export const useSettings = create<SettingsState>()(
       highContrast: false,
       largeText: false,
       regionalLanguage: true,
+      dyslexicFont: false,
+      pictograms: true,
       set: (patch) => set(patch),
     }),
     {

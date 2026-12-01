@@ -235,7 +235,7 @@ O app segue a **WCAG 2.2, nível AA** (RNF04). Critérios que entram no MVP:
 - **Texto escalável:** respeitar o tamanho de fonte do sistema sem quebrar o layout.
 - **Linguagem simples** nos textos, sem depender só de cor ou ícone.
 
-Se houver tempo: fonte **OpenDyslexic** como opção e **pictogramas** de apoio para pessoas com deficiência cognitiva.
+Também implementados: fonte **OpenDyslexic** como opção e **pictogramas** de apoio para pessoas com deficiência cognitiva (ver `apps/mobile/README.md`).
 
 ## 12. Identidade nordestina
 

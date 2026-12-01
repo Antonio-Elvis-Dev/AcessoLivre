@@ -11,7 +11,7 @@ export interface TextFieldProps extends TextInputProps {
 
 /** Campo de texto com rótulo visível, ajuda e mensagem de erro anunciadas ao leitor de tela. */
 export function TextField({ label, error, help, style, multiline, ...props }: TextFieldProps) {
-  const { colors, font } = useTheme()
+  const { colors, font, fontFamily } = useTheme()
   const [focused, setFocused] = useState(false)
   return (
     <View style={styles.wrap}>
@@ -44,6 +44,7 @@ export function TextField({ label, error, help, style, multiline, ...props }: Te
             backgroundColor: colors.surface,
             borderColor: error ? colors.danger : focused ? colors.focus : colors.border,
             fontSize: font(16),
+            fontFamily: fontFamily(),
             minHeight: multiline ? 110 : TOUCH_MIN,
             textAlignVertical: multiline ? 'top' : 'center',
           },

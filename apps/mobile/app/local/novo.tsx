@@ -83,7 +83,12 @@ export default function NewPlaceScreen() {
         maxLength={120}
       />
 
-      <View style={styles.gap} accessibilityRole="radiogroup" accessibilityLabel="Tipo de local">
+      <View
+        style={styles.gap}
+        accessibilityRole="radiogroup"
+        accessibilityLabel="Tipo de local"
+        accessibilityHint="Escolha uma das opções"
+      >
         <AppText variant="label">Tipo de local</AppText>
         <View style={styles.wrap}>
           {PLACE_TYPES.map((tp) => (

@@ -11,6 +11,7 @@ export function Loading({ label = 'Carregando...' }: { label?: string }) {
       style={styles.center}
       accessible
       accessibilityLabel={label}
+      accessibilityHint="Aguarde um instante"
       accessibilityRole="progressbar"
     >
       <ActivityIndicator size="large" color={colors.primary} />

@@ -94,6 +94,7 @@ export default function PlaceDetailScreen() {
 
       <Button
         label={place.myEvaluationId ? 'Atualizar minha avaliação' : t('evaluateCta').text}
+        accessibilityHint="Abre o formulário com perguntas de Sim, Não ou Não sei"
         accessibilityLabel={
           place.myEvaluationId ? 'Atualizar minha avaliação' : t('evaluateCta').label
         }
@@ -138,7 +139,13 @@ export default function PlaceDetailScreen() {
           Aprovação por categoria
         </AppText>
         {place.categories.map((c) => (
-          <CategoryBar key={c.slug} name={c.name} approval={c.approval} answers={c.answers} />
+          <CategoryBar
+            key={c.slug}
+            slug={c.slug}
+            name={c.name}
+            approval={c.approval}
+            answers={c.answers}
+          />
         ))}
       </Card>
 

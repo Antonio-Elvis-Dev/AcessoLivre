@@ -7,6 +7,8 @@ export interface ButtonProps extends Omit<PressableProps, 'children'> {
   label: string
   /** Texto lido pelo leitor de tela, se for diferente do visível */
   accessibilityLabel?: string
+  /** O que acontece ao tocar, quando não for óbvio pelo rótulo */
+  accessibilityHint?: string
   variant?: 'primary' | 'secondary' | 'danger' | 'ghost'
   icon?: keyof typeof Ionicons.glyphMap
   loading?: boolean
@@ -22,6 +24,7 @@ export function Button({
   compact,
   style,
   accessibilityLabel,
+  accessibilityHint,
   ...props
 }: ButtonProps) {
   const { colors, highContrast } = useTheme()
@@ -46,6 +49,7 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
       disabled={isDisabled}
       hitSlop={4}

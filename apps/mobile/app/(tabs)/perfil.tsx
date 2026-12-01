@@ -113,6 +113,18 @@ export default function ProfileScreen() {
           value={settings.regionalLanguage}
           onValueChange={(v) => settings.set({ regionalLanguage: v })}
         />
+        <SettingSwitch
+          label="Fonte para dislexia"
+          description="Usa a fonte OpenDyslexic, com letras de base mais pesada, que ajuda algumas pessoas a ler."
+          value={settings.dyslexicFont}
+          onValueChange={(v) => settings.set({ dyslexicFont: v })}
+        />
+        <SettingSwitch
+          label="Pictogramas"
+          description="Mostra desenhos de apoio ao lado das categorias e das respostas Sim, Não e Não sei."
+          value={settings.pictograms}
+          onValueChange={(v) => settings.set({ pictograms: v })}
+        />
       </Card>
 
       <Card>

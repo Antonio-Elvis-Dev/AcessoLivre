@@ -12,6 +12,8 @@ const ICONS: Record<SealLevel, keyof typeof Ionicons.glyphMap> = {
   poucas_avaliacoes: 'help-circle',
 }
 
+const SEAL_HINT = 'Selo calculado pelas avaliações da comunidade'
+
 export function sealAccessibilityLabel(seal: SealLevel, approval: number | null, count: number) {
   const info = SEAL_INFO[seal]
   const pct = seal === 'poucas_avaliacoes' ? '' : `, ${formatApproval(approval)} de aprovação`
@@ -44,6 +46,7 @@ export function SealBadge({
       <View
         accessible
         accessibilityLabel={sealAccessibilityLabel(seal, approval, evaluationCount)}
+        accessibilityHint={SEAL_HINT}
         style={[styles.large, { backgroundColor: bg }]}
       >
         <Ionicons name={ICONS[seal]} size={44} color={colors.onSeal} />
@@ -70,6 +73,7 @@ export function SealBadge({
     <View
       accessible
       accessibilityLabel={sealAccessibilityLabel(seal, approval, evaluationCount)}
+      accessibilityHint={SEAL_HINT}
       style={[styles.pill, { backgroundColor: bg }]}
     >
       <Ionicons name={ICONS[seal]} size={size === 'sm' ? 16 : 20} color={colors.onSeal} />

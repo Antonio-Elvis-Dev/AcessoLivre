@@ -5,8 +5,9 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
 import { AccessibilityInfo, Image, Pressable, StyleSheet, View } from 'react-native'
-import type { AnswerValue } from '@acessolivre/shared'
+import type { AnswerValue, CategorySlug } from '@acessolivre/shared'
 import { AnswerSelector } from '../../src/components/AnswerSelector'
+import { CATEGORY_PICTOGRAMS, Pictogram } from '../../src/components/Pictogram'
 import { AppText } from '../../src/components/AppText'
 import { Button } from '../../src/components/Button'
 import { Card, Screen } from '../../src/components/Screen'
@@ -46,15 +47,17 @@ export default function EvaluateScreen() {
     if (!token) router.replace('/login')
   }, [token])
 
-  // Preenche com a avaliação anterior, se houver.
-  useEffect(() => {
-    const mine = place.data?.evaluations.find((e) => e.isMine)
-    if (mine && Object.keys(answers).length === 0) {
+  // Preenche com a avaliação anterior, se houver (uma vez, durante a renderização,
+  // como recomenda o React, em vez de um efeito que renderiza duas vezes).
+  const [prefilled, setPrefilled] = useState(false)
+  const mine = place.data?.evaluations.find((e) => e.isMine)
+  if (mine && !prefilled) {
+    setPrefilled(true)
+    if (Object.keys(answers).length === 0) {
       setAnswers(Object.fromEntries(mine.answers.map((a) => [a.questionKey, a.value])))
       setComment(mine.comment ?? '')
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [place.data])
+  }
 
   const answeredCount = Object.keys(answers).length
   const counts = useMemo(
@@ -144,6 +147,7 @@ export default function EvaluateScreen() {
               onPress={() => setOpen(expanded ? null : c.slug)}
               style={styles.catHeader}
             >
+              <Pictogram name={CATEGORY_PICTOGRAMS[c.slug as CategorySlug]} size={32} />
               <View style={styles.flex}>
                 <AppText variant="subtitle">{c.name}</AppText>
                 <AppText variant="caption" muted>
@@ -203,10 +207,13 @@ export default function EvaluateScreen() {
                 style={styles.photo}
                 accessible
                 accessibilityLabel={`Foto ${i + 1}`}
+                accessibilityHint="Foto que será enviada com a avaliação"
+                accessibilityIgnoresInvertColors
               />
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Remover foto ${i + 1}`}
+                accessibilityHint="Tira a foto da avaliação antes de enviar"
                 onPress={() => setPhotos((p) => p.filter((x) => x !== uri))}
                 hitSlop={8}
                 style={[styles.removePhoto, { backgroundColor: colors.danger }]}

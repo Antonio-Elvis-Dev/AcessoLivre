@@ -57,6 +57,7 @@ export default function MyDataScreen() {
         variant="secondary"
         icon="share"
         accessibilityLabel="Exportar meus dados em texto para salvar ou enviar"
+        accessibilityHint="Abre o menu de compartilhar do celular"
         onPress={() => {
           const readable = {
             ...data,
