@@ -305,6 +305,8 @@ AcessoLivre/
 
 ## 15. Metodologia e cronograma
 
+Roteiros e modelos para as etapas com a comunidade (escuta, revisão do protótipo e validação) estão em [`docs/`](docs/README.md).
+
 O projeto combina **desenho participativo** com **desenvolvimento ágil** (Scrum adaptado a um desenvolvedor, com quadro Kanban no GitHub Projects e entregas incrementais). São quatro etapas até a entrega em **06/12/2026**:
 
 ### Etapa 1 — Escuta da comunidade (25 a 27/11)
