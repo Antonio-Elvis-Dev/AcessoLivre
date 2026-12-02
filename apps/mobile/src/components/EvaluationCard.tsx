@@ -49,6 +49,8 @@ export function EvaluationCard({
               source={{ uri: p.url }}
               style={styles.photo}
               accessible
+              accessibilityHint="Foto do local enviada junto com a avaliação"
+              accessibilityIgnoresInvertColors
               accessibilityLabel={`Foto ${i + 1} enviada por ${e.isMine ? 'você' : e.author.name}`}
             />
           ))}
@@ -63,6 +65,7 @@ export function EvaluationCard({
           <Button
             compact
             label={e.myVote === 'confirma' ? 'Confirmado' : 'Confirmar'}
+            accessibilityHint="Seu voto ajuda a manter o selo atualizado"
             accessibilityLabel={
               e.myVote === 'confirma'
                 ? 'Você confirmou esta avaliação. Toque para retirar o voto'
@@ -77,6 +80,7 @@ export function EvaluationCard({
           <Button
             compact
             label={e.myVote === 'contesta' ? 'Contestado' : 'Contestar'}
+            accessibilityHint="Seu voto ajuda a manter o selo atualizado"
             accessibilityLabel={
               e.myVote === 'contesta'
                 ? 'Você contestou esta avaliação. Toque para retirar o voto'

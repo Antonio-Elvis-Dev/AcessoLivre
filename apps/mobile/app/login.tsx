@@ -6,6 +6,7 @@ import { AppText } from '../src/components/AppText'
 import { Button } from '../src/components/Button'
 import { Screen } from '../src/components/Screen'
 import { TextField } from '../src/components/TextField'
+import { Emblema, FaixaCordel } from '../src/components/Xilogravura'
 import { api } from '../src/services/api'
 import { useAuth } from '../src/store/auth'
 import { useTheme } from '../src/theme'
@@ -36,6 +37,8 @@ export default function LoginScreen() {
 
   return (
     <Screen>
+      <Emblema size={128} />
+      <FaixaCordel />
       <AppText variant="title">Entrar</AppText>
       <TextField
         label="E-mail"

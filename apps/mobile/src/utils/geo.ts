@@ -33,18 +33,35 @@ export function bboxAround(c: { latitude: number; longitude: number }, km = 6): 
   ].join(',')
 }
 
-export function bboxFromRegion(r: {
-  latitude: number
-  longitude: number
-  latitudeDelta: number
-  longitudeDelta: number
-}): string {
-  const r4 = (n: number) => n.toFixed(4)
+const GRID_STEPS = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5]
+
+/**
+ * Área de busca a partir da região do mapa (RNF03). A caixa ganha uma margem e é
+ * "encaixada" numa grade proporcional ao zoom: pequenos arrastos do mapa geram a
+ * mesma caixa, então o app reaproveita o cache em vez de buscar tudo de novo, e os
+ * marcadores logo fora da tela já estão carregados quando a pessoa arrasta.
+ */
+export function bboxFromRegion(
+  r: {
+    latitude: number
+    longitude: number
+    latitudeDelta: number
+    longitudeDelta: number
+  },
+  margin = 0.25,
+): string {
+  const span = Math.max(r.latitudeDelta, r.longitudeDelta)
+  const step = GRID_STEPS.find((s) => s >= span / 4) ?? 5
+  const down = (n: number) => Math.floor(n / step) * step
+  const up = (n: number) => Math.ceil(n / step) * step
+  const halfLng = r.longitudeDelta * (0.5 + margin)
+  const halfLat = r.latitudeDelta * (0.5 + margin)
+  const f = (n: number) => n.toFixed(4)
   return [
-    r4(r.longitude - r.longitudeDelta / 2),
-    r4(r.latitude - r.latitudeDelta / 2),
-    r4(r.longitude + r.longitudeDelta / 2),
-    r4(r.latitude + r.latitudeDelta / 2),
+    f(Math.max(-180, down(r.longitude - halfLng))),
+    f(Math.max(-90, down(r.latitude - halfLat))),
+    f(Math.min(180, up(r.longitude + halfLng))),
+    f(Math.min(90, up(r.latitude + halfLat))),
   ].join(',')
 }
 

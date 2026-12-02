@@ -19,8 +19,9 @@ export interface AppTextProps extends TextProps {
 
 /** Texto do app: respeita o tamanho de fonte do sistema e a opção "texto maior". */
 export function AppText({ variant = 'body', muted, color, style, ...props }: AppTextProps) {
-  const { colors, font } = useTheme()
+  const { colors, font, fontFamily, dyslexicFont } = useTheme()
   const s = SIZES[variant]
+  const bold = s.weight !== '400'
   return (
     <Text
       {...props}
@@ -29,8 +30,11 @@ export function AppText({ variant = 'body', muted, color, style, ...props }: App
         {
           color: color ?? (muted ? colors.textMuted : colors.text),
           fontSize: font(s.size),
-          lineHeight: Math.round(font(s.size) * 1.4),
-          fontWeight: s.weight,
+          // A OpenDyslexic tem letras mais altas: mais espaço entre linhas e letras.
+          lineHeight: Math.round(font(s.size) * (dyslexicFont ? 1.6 : 1.4)),
+          fontWeight: dyslexicFont ? undefined : s.weight,
+          fontFamily: fontFamily(bold ? 'bold' : 'regular'),
+          letterSpacing: dyslexicFont ? 0.3 : undefined,
         },
         style,
       ]}

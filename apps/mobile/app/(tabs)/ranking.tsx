@@ -60,6 +60,7 @@ export default function RankingScreen() {
         return (
           <View
             accessible
+            accessibilityHint="Pontos ganhos avaliando locais e enviando fotos"
             accessibilityLabel={`${item.position}º lugar: ${mine ? 'você' : item.name}, ${item.points} pontos, ${item.evaluations} locais avaliados`}
             style={[
               styles.row,

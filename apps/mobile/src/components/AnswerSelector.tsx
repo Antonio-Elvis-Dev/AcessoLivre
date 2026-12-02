@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { ANSWER_LABELS, ANSWER_VALUES, type AnswerValue } from '@acessolivre/shared'
 import { radius, spacing, TOUCH_MIN, useTheme } from '../theme'
 import { AppText } from './AppText'
+import { ANSWER_PICTOGRAMS, Pictogram } from './Pictogram'
 
 /**
  * Pergunta com resposta Sim / Não / Não sei (RF02), como grupo de botões de rádio
@@ -20,7 +21,12 @@ export function AnswerSelector({
 }) {
   const { colors } = useTheme()
   return (
-    <View style={styles.wrap} accessibilityRole="radiogroup" accessibilityLabel={question}>
+    <View
+      style={styles.wrap}
+      accessibilityRole="radiogroup"
+      accessibilityLabel={question}
+      accessibilityHint="Escolha Sim, Não ou Não sei"
+    >
       <AppText variant="label">{question}</AppText>
       {help ? (
         <AppText variant="caption" muted>
@@ -48,10 +54,18 @@ export function AnswerSelector({
                 },
               ]}
             >
-              <AppText variant="label" color={selected ? colors.onSeal : colors.text}>
-                {selected ? '● ' : '○ '}
-                {ANSWER_LABELS[v]}
-              </AppText>
+              <View style={styles.optionContent}>
+                <Pictogram
+                  name={ANSWER_PICTOGRAMS[v]}
+                  framed={false}
+                  size={24}
+                  color={selected ? colors.onSeal : tone}
+                />
+                <AppText variant="label" color={selected ? colors.onSeal : colors.text}>
+                  {selected ? '● ' : '○ '}
+                  {ANSWER_LABELS[v]}
+                </AppText>
+              </View>
             </Pressable>
           )
         })}
@@ -63,6 +77,7 @@ export function AnswerSelector({
 const styles = StyleSheet.create({
   wrap: { gap: spacing.xs },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  optionContent: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   option: {
     minHeight: TOUCH_MIN,
     minWidth: 88,

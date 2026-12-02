@@ -12,6 +12,8 @@ const envSchema = z.object({
   UPLOAD_DIR: z.string().default('./uploads'),
   MAX_PHOTO_MB: z.coerce.number().positive().default(5),
   LOG_LEVEL: z.string().optional(),
+  /** Roteador OSRM com perfil a pé (RF06). Veja apps/api/README.md. */
+  ROUTING_URL: z.string().url().default('https://routing.openstreetmap.de/routed-foot'),
 })
 
 export type Env = z.infer<typeof envSchema>

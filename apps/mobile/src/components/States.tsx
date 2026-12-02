@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { spacing, useTheme } from '../theme'
 import { AppText } from './AppText'
 import { Button } from './Button'
+import { Sertao } from './Xilogravura'
 
 export function Loading({ label = 'Carregando...' }: { label?: string }) {
   const { colors } = useTheme()
@@ -11,6 +12,7 @@ export function Loading({ label = 'Carregando...' }: { label?: string }) {
       style={styles.center}
       accessible
       accessibilityLabel={label}
+      accessibilityHint="Aguarde um instante"
       accessibilityRole="progressbar"
     >
       <ActivityIndicator size="large" color={colors.primary} />
@@ -36,10 +38,9 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 }
 
 export function EmptyState({ message, children }: { message: string; children?: React.ReactNode }) {
-  const { colors } = useTheme()
   return (
     <View style={styles.center}>
-      <Ionicons name="map-outline" size={48} color={colors.textMuted} accessible={false} />
+      <Sertao width={180} />
       <AppText style={styles.text}>{message}</AppText>
       {children}
     </View>

@@ -38,7 +38,12 @@ describe('AnswerSelector', () => {
 describe('Button', () => {
   it('tem área de toque mínima e rótulo acessível', async () => {
     await render(
-      <Button label="Avaliar" accessibilityLabel="Avaliar este local" onPress={() => {}} />,
+      <Button
+        label="Avaliar"
+        accessibilityLabel="Avaliar este local"
+        accessibilityHint="Abre o formulário"
+        onPress={() => {}}
+      />,
     )
     const btn = screen.getByRole('button', { name: 'Avaliar este local' })
     const style = Array.isArray(btn.props.style)

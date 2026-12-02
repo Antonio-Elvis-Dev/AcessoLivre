@@ -1,5 +1,6 @@
 import path from 'node:path'
 import Fastify, { type FastifyError } from 'fastify'
+import compress from '@fastify/compress'
 import cors from '@fastify/cors'
 import helmet from '@fastify/helmet'
 import multipart from '@fastify/multipart'
@@ -15,6 +16,7 @@ import {
 import type { Env } from './env'
 import { AppError } from './lib/errors'
 import { getPrisma } from './lib/prisma'
+import { osrmProvider, type RoutingProvider } from './lib/routing'
 import { LocalStorage } from './lib/storage'
 import authPlugin from './plugins/auth'
 import prismaPlugin from './plugins/prisma'
@@ -25,6 +27,7 @@ import { evaluationRoutes } from './modules/evaluations/routes'
 import { meRoutes } from './modules/me/routes'
 import { placeRoutes } from './modules/places/routes'
 import { rankingRoutes } from './modules/ranking/routes'
+import { routeRoutes } from './modules/routes/routes'
 import { voteRoutes } from './modules/votes/routes'
 
 declare module 'fastify' {
@@ -40,9 +43,11 @@ export interface BuildAppOptions {
   env: Env
   prisma?: PrismaClient
   logger?: boolean
+  /** Roteador a pé; nos testes, um falso. */
+  routing?: RoutingProvider
 }
 
-export async function buildApp({ env, prisma, logger = true }: BuildAppOptions) {
+export async function buildApp({ env, prisma, logger = true, routing }: BuildAppOptions) {
   const app = Fastify({
     logger: logger
       ? { level: env.LOG_LEVEL ?? (env.NODE_ENV === 'production' ? 'info' : 'debug') }
@@ -74,12 +79,10 @@ export async function buildApp({ env, prisma, logger = true }: BuildAppOptions) 
       return reply.status(error.statusCode).send({ message: error.message, code: error.code })
     }
     if (error.statusCode === 429) {
-      return reply
-        .status(429)
-        .send({
-          message: 'Muitas tentativas. Espere um pouco e tente de novo.',
-          code: 'RATE_LIMIT',
-        })
+      return reply.status(429).send({
+        message: 'Muitas tentativas. Espere um pouco e tente de novo.',
+        code: 'RATE_LIMIT',
+      })
     }
     if (error.code === 'FST_REQ_FILE_TOO_LARGE') {
       return reply.status(413).send({
@@ -95,6 +98,8 @@ export async function buildApp({ env, prisma, logger = true }: BuildAppOptions) 
   })
 
   await app.register(prismaPlugin, { client: prisma ?? getPrisma(), disconnectOnClose: !prisma })
+  // Comprime respostas JSON grandes (lista de locais do mapa): ~80% menos dados no 3G/4G (RNF03).
+  await app.register(compress, { global: true, threshold: 1024, encodings: ['gzip', 'deflate'] })
   await app.register(helmet, { crossOriginResourcePolicy: { policy: 'cross-origin' } })
   await app.register(cors, {
     origin: env.CORS_ORIGIN === '*' ? true : env.CORS_ORIGIN.split(',').map((o) => o.trim()),
@@ -117,6 +122,10 @@ export async function buildApp({ env, prisma, logger = true }: BuildAppOptions) 
   await app.register(voteRoutes)
   await app.register(rankingRoutes, { prefix: '/ranking' })
   await app.register(meRoutes, { prefix: '/me' })
+  await app.register(routeRoutes, {
+    prefix: '/routes',
+    provider: routing ?? osrmProvider(env.ROUTING_URL),
+  })
 
   return app
 }

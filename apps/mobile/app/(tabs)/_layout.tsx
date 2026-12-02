@@ -3,13 +3,13 @@ import { Tabs } from 'expo-router/js-tabs'
 import { useTheme } from '../../src/theme'
 
 export default function TabsLayout() {
-  const { colors, font } = useTheme()
+  const { colors, font, boldFont } = useTheme()
   return (
     <Tabs
       screenOptions={{
         headerStyle: { backgroundColor: colors.surface },
         headerTintColor: colors.text,
-        headerTitleStyle: { fontSize: font(18), fontWeight: '700' },
+        headerTitleStyle: { fontSize: font(18), ...boldFont('700') },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
@@ -17,7 +17,7 @@ export default function TabsLayout() {
           borderTopColor: colors.border,
           minHeight: 64,
         },
-        tabBarLabelStyle: { fontSize: font(13), fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: font(13), ...boldFont('600') },
         tabBarItemStyle: { minHeight: 48 },
       }}
     >

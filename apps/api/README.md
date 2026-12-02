@@ -40,6 +40,7 @@ A documentação interativa (Swagger) fica em `/docs`. Resumo:
 | POST / DELETE | `/evaluations/:id/votes` | ✔ | Confirma, contesta ou retira o voto | RF04 |
 | GET | `/ranking` | opcional | Ranking da comunidade e a posição do usuário | RF05 |
 | GET / PATCH / DELETE | `/me` | ✔ | Ver todos os dados, mudar o nome, excluir a conta (com senha) | RNF02 |
+| POST | `/routes` | | Caminhos a pé de `from` até `to`, com o recomendado primeiro (evita barreiras avaliadas) | RF06 |
 
 ## Organização
 
@@ -73,5 +74,6 @@ O cálculo do selo em si fica em `packages/shared/src/seal.ts`, para o app e a A
 - **Pontos calculados, não acumulados.** O ranking soma as contribuições existentes (avaliações vigentes, fotos, locais, votos, confirmações recebidas). Se alguém apaga uma avaliação ou a conta, a pontuação continua coerente. Pontos: 10 por local avaliado, 3 por foto, 5 por local cadastrado, 1 por voto e 2 por confirmação recebida.
 - **Uma avaliação vigente por pessoa e local**, garantida por índice único parcial no banco. As antigas ficam guardadas (aparecem em `GET /me`), mas não contam no selo.
 - **Fotos** são aceitas só se o conteúdo for de fato JPEG, PNG ou WebP (checagem dos bytes iniciais), com nome aleatório.
-- **LGPD:** a localização do usuário nunca chega à API (o app só manda a área do mapa). `DELETE /me` pede a senha e apaga conta, avaliações, fotos (inclusive os arquivos) e votos; os locais cadastrados ficam, sem autor.
+- **Rotas acessíveis (RF06, versão básica):** a API pede até 3 caminhos a pé a um roteador OSRM (`ROUTING_URL`, padrão: servidor público de rotas a pé da FOSSGIS, `routing.openstreetmap.de/routed-foot`, para uso leve) e procura locais a até 40 m de cada caminho. Cada local com selo "pouco acessível" ou mobilidade abaixo de 50% custa 400 m extras; cada local acessível no caminho desconta 50 m (até 5). A rota com menor pontuação é a recomendada. O tempo é calculado em ritmo tranquilo (1 m/s). Limite: o OSRM não sabe de calçadas, rampas e degraus; isso depende de mapear a rua no OpenStreetMap ou de uma fase futura. Para o piloto, suba um OSRM próprio com o perfil `foot` e os dados de Alagoas (Geofabrik) e aponte `ROUTING_URL` para ele.
+- **LGPD:** a localização do usuário só chega à API quando a pessoa pede uma rota, no corpo do `POST /routes` (não aparece nos logs) e não é guardada. Fora isso, o app só manda a área do mapa. `DELETE /me` pede a senha e apaga conta, avaliações, fotos (inclusive os arquivos) e votos; os locais cadastrados ficam, sem autor.
 - **Segurança:** bcrypt, JWT, Helmet, CORS configurável e limite de tentativas no login, cadastro e envio de avaliações.

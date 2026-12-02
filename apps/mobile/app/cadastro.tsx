@@ -75,6 +75,7 @@ export default function RegisterScreen() {
         accessibilityRole="checkbox"
         accessibilityState={{ checked: accepted }}
         accessibilityLabel="Li e aceito o termo de uso e a política de privacidade"
+        accessibilityHint="Obrigatório para criar a conta"
         onPress={() => setAccepted((v) => !v)}
         style={styles.check}
       >

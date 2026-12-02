@@ -94,11 +94,19 @@ export default function PlaceDetailScreen() {
 
       <Button
         label={place.myEvaluationId ? 'Atualizar minha avaliação' : t('evaluateCta').text}
+        accessibilityHint="Abre o formulário com perguntas de Sim, Não ou Não sei"
         accessibilityLabel={
           place.myEvaluationId ? 'Atualizar minha avaliação' : t('evaluateCta').label
         }
         icon="create"
         onPress={goEvaluate}
+      />
+      <Button
+        label="Como chegar (rota acessível)"
+        variant="secondary"
+        icon="walk"
+        accessibilityHint="Traça um caminho a pé que evita barreiras avaliadas pela comunidade"
+        onPress={() => router.push(`/rota/${place.id}`)}
       />
       <Button
         label="Abrir no mapa (OpenStreetMap)"
@@ -138,7 +146,13 @@ export default function PlaceDetailScreen() {
           Aprovação por categoria
         </AppText>
         {place.categories.map((c) => (
-          <CategoryBar key={c.slug} name={c.name} approval={c.approval} answers={c.answers} />
+          <CategoryBar
+            key={c.slug}
+            slug={c.slug}
+            name={c.name}
+            approval={c.approval}
+            answers={c.answers}
+          />
         ))}
       </Card>
 

@@ -11,6 +11,7 @@ import {
 import { AppText } from '../../src/components/AppText'
 import { Button } from '../../src/components/Button'
 import { Chip } from '../../src/components/Chip'
+import { CATEGORY_PICTOGRAMS } from '../../src/components/Pictogram'
 import { PlaceCard } from '../../src/components/PlaceCard'
 import { EmptyState, ErrorState, Loading } from '../../src/components/States'
 import { TextField } from '../../src/components/TextField'
@@ -80,6 +81,7 @@ export default function ListScreen() {
         variant="secondary"
         icon="locate"
         label={location.coords ? 'Ordenado pela distância' : 'Ordenar pela distância'}
+        accessibilityHint="Usa sua localização só no celular, sem enviar para o servidor"
         accessibilityLabel={
           location.coords
             ? 'Lista ordenada pela distância até você. Toque para atualizar a localização'
@@ -106,6 +108,7 @@ export default function ListScreen() {
             key={c.slug}
             label={c.shortName}
             selected={category === c.slug}
+            pictogram={CATEGORY_PICTOGRAMS[c.slug]}
             accessibilityHint={`Mostra só locais aprovados em ${c.name}`}
             onPress={() => setCategory(category === c.slug ? undefined : c.slug)}
           />

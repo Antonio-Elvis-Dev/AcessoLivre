@@ -5,10 +5,12 @@ import { useQueryClient } from '@tanstack/react-query'
 import { AppText } from '../../src/components/AppText'
 import { Button } from '../../src/components/Button'
 import { Card, Screen } from '../../src/components/Screen'
+import { Emblema, FaixaCordel } from '../../src/components/Xilogravura'
 import { useMe } from '../../src/hooks/queries'
 import { useText } from '../../src/i18n/texts'
 import { useAuth } from '../../src/store/auth'
 import { useSettings } from '../../src/store/settings'
+import { MAP_BUDGET_MS, usePerf } from '../../src/utils/perf'
 import { spacing, TOUCH_MIN, useTheme } from '../../src/theme'
 
 function SettingSwitch({
@@ -52,6 +54,7 @@ export default function ProfileScreen() {
   const signOut = useAuth((s) => s.signOut)
   const settings = useSettings()
   const { data: me } = useMe()
+  const lastMapLoadMs = usePerf((s) => s.lastMapLoadMs)
 
   useEffect(() => {
     navigation.setOptions({
@@ -77,7 +80,15 @@ export default function ProfileScreen() {
         </Card>
       ) : (
         <Card>
-          <AppText variant="title">{t('welcome').text}</AppText>
+          <Emblema size={140} />
+          <FaixaCordel />
+          <AppText
+            variant="title"
+            accessibilityLabel={t('welcome').label}
+            accessibilityHint="Entre ou crie uma conta nos botões logo abaixo"
+          >
+            {t('welcome').text}
+          </AppText>
           <AppText>
             Para avaliar locais, confirmar avaliações e entrar no ranking, entre na sua conta.
           </AppText>
@@ -112,6 +123,18 @@ export default function ProfileScreen() {
           description="Usa expressões regionais nos títulos. O leitor de tela sempre lê a versão simples."
           value={settings.regionalLanguage}
           onValueChange={(v) => settings.set({ regionalLanguage: v })}
+        />
+        <SettingSwitch
+          label="Fonte para dislexia"
+          description="Usa a fonte OpenDyslexic, com letras de base mais pesada, que ajuda algumas pessoas a ler."
+          value={settings.dyslexicFont}
+          onValueChange={(v) => settings.set({ dyslexicFont: v })}
+        />
+        <SettingSwitch
+          label="Pictogramas"
+          description="Mostra desenhos de apoio ao lado das categorias e das respostas Sim, Não e Não sei."
+          value={settings.pictograms}
+          onValueChange={(v) => settings.set({ pictograms: v })}
         />
       </Card>
 
@@ -151,6 +174,20 @@ export default function ProfileScreen() {
           </>
         ) : null}
       </Card>
+      {lastMapLoadMs !== null ? (
+        <Card>
+          <AppText variant="subtitle" accessibilityRole="header">
+            Desempenho
+          </AppText>
+          <AppText>
+            Na última abertura, o mapa ficou pronto em{' '}
+            {(lastMapLoadMs / 1000).toFixed(1).replace('.', ',')} segundos{' '}
+            {lastMapLoadMs <= MAP_BUDGET_MS
+              ? '(dentro da meta de 3 s).'
+              : '(acima da meta de 3 s).'}
+          </AppText>
+        </Card>
+      ) : null}
     </Screen>
   )
 }

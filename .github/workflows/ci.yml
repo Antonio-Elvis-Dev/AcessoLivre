@@ -43,6 +43,8 @@ jobs:
         run: pnpm --filter @acessolivre/api test
       - name: Build da API
         run: pnpm --filter @acessolivre/api build
+      - name: Lint de acessibilidade do app (eslint-plugin-react-native-a11y)
+        run: pnpm --filter @acessolivre/mobile lint
       - name: Tipos do app
         run: pnpm --filter @acessolivre/mobile typecheck
       - name: Testes do app (componentes e acessibilidade)
