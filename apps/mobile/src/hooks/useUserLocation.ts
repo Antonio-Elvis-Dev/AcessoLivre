@@ -8,7 +8,8 @@ export interface Coords {
 
 /**
  * Localização do usuário, usada só no aparelho (LGPD): para centralizar o mapa e
- * calcular distâncias na lista. Nunca é enviada para a API.
+ * calcular distâncias na lista. Só é enviada quando a pessoa pede uma rota acessível
+ * (tela app/rota/[id].tsx), depois de um aviso, e não é guardada.
  */
 export function useUserLocation() {
   const [coords, setCoords] = useState<Coords | null>(null)

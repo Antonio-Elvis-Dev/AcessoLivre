@@ -2,7 +2,7 @@
  * Termo de uso e política de privacidade (LGPD, RNF02), em linguagem simples.
  * Ao mudar o texto, aumente TERMS_VERSION: o aceite fica registrado com a versão.
  */
-export const TERMS_VERSION = '2026-11-25'
+export const TERMS_VERSION = '2026-12-02'
 
 export const TERMS_SECTIONS: { title: string; body: string }[] = [
   {
@@ -15,7 +15,7 @@ export const TERMS_SECTIONS: { title: string; body: string }[] = [
   },
   {
     title: 'Sua localização',
-    body: 'Se você permitir, o app usa sua localização apenas no seu celular, para centralizar o mapa perto de você. Ela não é enviada nem guardada pelo AcessoLivre.',
+    body: 'Se você permitir, o app usa sua localização no seu celular, para centralizar o mapa perto de você. Ela não é guardada pelo AcessoLivre. Só quando você pede uma rota acessível, o ponto de partida é enviado uma vez para calcular o caminho a pé (no nosso servidor e no serviço de rotas do OpenStreetMap) e é descartado em seguida.',
   },
   {
     title: 'O que fica público',

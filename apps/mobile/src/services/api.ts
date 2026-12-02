@@ -12,6 +12,8 @@ import type {
   PublicUser,
   RankingResponse,
   RegisterInput,
+  RouteRequest,
+  RouteResponse,
   SealLevel,
   VoteType,
 } from '@acessolivre/shared'
@@ -194,6 +196,9 @@ export const api = {
     request<VoteResult>('DELETE', `/evaluations/${evaluationId}/votes`),
 
   ranking: () => request<RankingResponse & { points: Record<string, number> }>('GET', '/ranking'),
+
+  /** RF06. A origem vai no corpo, nunca na URL, e não é guardada pela API. */
+  route: (body: RouteRequest) => request<RouteResponse>('POST', '/routes', { body }),
 
   me: () => request<MeResponse>('GET', '/me'),
   updateMe: (name: string) => request<PublicUser>('PATCH', '/me', { body: { name } }),

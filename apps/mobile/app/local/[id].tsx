@@ -102,6 +102,13 @@ export default function PlaceDetailScreen() {
         onPress={goEvaluate}
       />
       <Button
+        label="Como chegar (rota acessível)"
+        variant="secondary"
+        icon="walk"
+        accessibilityHint="Traça um caminho a pé que evita barreiras avaliadas pela comunidade"
+        onPress={() => router.push(`/rota/${place.id}`)}
+      />
+      <Button
         label="Abrir no mapa (OpenStreetMap)"
         variant="secondary"
         icon="navigate"

@@ -21,6 +21,7 @@ Testes: `pnpm mobile test` · Tipos: `pnpm mobile typecheck` · Lint de acessibi
 | Formulário de avaliação por categoria (Sim / Não / Não sei), comentário e até 3 fotos | `app/avaliar/[id].tsx` | RF02 |
 | Cadastrar local | `app/local/novo.tsx` | |
 | Ranking | `app/(tabs)/ranking.tsx` | RF05 |
+| Rota acessível até o local: caminho recomendado no mapa, alternativas, barreiras e locais de apoio no caminho, passo a passo em texto, atalho para o app de mapas | `app/rota/[id].tsx` | RF06 (versão básica) |
 | Perfil: alto contraste, texto maior, linguagem regional, termos, meus dados, excluir conta | `app/(tabs)/perfil.tsx` | RNF02, RNF04 |
 | Entrar, criar conta (com aceite dos termos), termos, meus dados, excluir conta | `app/*.tsx` | RNF02 |
 
@@ -55,7 +56,7 @@ Testes: `pnpm mobile test` · Tipos: `pnpm mobile typecheck` · Lint de acessibi
 
 ## Privacidade
 
-A localização do usuário é usada **só no aparelho**: centraliza o mapa e calcula distâncias na lista. Para a API vai apenas a área do mapa (ou uma área de ~10 km arredondada), nunca a posição exata. O token fica no armazenamento seguro do aparelho (`expo-secure-store`). As fotos são reduzidas para 1600 px antes do envio.
+A localização do usuário é usada **no aparelho**: centraliza o mapa e calcula distâncias na lista. Para a API vai apenas a área do mapa (ou uma área de ~10 km arredondada). A posição exata só é enviada quando a pessoa toca em "Traçar rota", com aviso na tela, e não é guardada. O token fica no armazenamento seguro do aparelho (`expo-secure-store`). As fotos são reduzidas para 1600 px antes do envio.
 
 ## Observações
 

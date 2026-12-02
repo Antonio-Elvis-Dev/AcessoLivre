@@ -39,6 +39,7 @@ export default function RootLayout() {
           <Stack.Screen name="local/[id]" options={{ title: 'Local' }} />
           <Stack.Screen name="local/novo" options={{ title: 'Cadastrar local' }} />
           <Stack.Screen name="avaliar/[id]" options={{ title: 'Avaliar local' }} />
+          <Stack.Screen name="rota/[id]" options={{ title: 'Rota acessível' }} />
           <Stack.Screen name="login" options={{ title: 'Entrar' }} />
           <Stack.Screen name="cadastro" options={{ title: 'Criar conta' }} />
           <Stack.Screen name="termos" options={{ title: 'Termo de uso e privacidade' }} />

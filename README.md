@@ -76,7 +76,7 @@ O prazo de entrega é **06/12/2026**. Para caber nesse prazo, o escopo foi divid
 
 | Entra no MVP | Opcional (se sobrar tempo) | Fase futura |
 |---|---|---|
-| RF01, RF02, RF03, RF04 | RF05 (gamificação/ranking) | RF06 (rotas acessíveis) |
+| RF01, RF02, RF03, RF04 | RF05 (gamificação/ranking) | RF06 completo (rotas que conhecem calçadas, rampas e degraus) |
 | Requisitos de acessibilidade do app (leitor de tela, toque ≥ 44 px, alto contraste) | Fonte OpenDyslexic, pictogramas | Modo offline |
 | LGPD básica (consentimento, exclusão de conta) | Filtros avançados por categoria | Parcerias com prefeituras, publicação nas lojas |
 
@@ -91,7 +91,7 @@ O prazo de entrega é **06/12/2026**. Para caber nesse prazo, o escopo foi divid
 | RF03 | Exibir um selo de acessibilidade com o percentual de aprovação calculado pelas avaliações da comunidade. | Alta |
 | RF04 | Permitir que outros usuários confirmem ou contestem uma avaliação, priorizando as mais recentes. | Alta |
 | RF05 | Pontuar contribuições em um ranking da comunidade (gamificação). | Média |
-| RF06 | Traçar rotas que priorizem caminhos acessíveis. | Fase futura |
+| RF06 | Traçar rotas que priorizem caminhos acessíveis. | Versão básica feita; completa na fase futura |
 
 ### Não funcionais
 
@@ -247,7 +247,7 @@ Também implementados: fonte **OpenDyslexic** como opção e **pictogramas** de 
 
 Medidas básicas previstas para o MVP (RNF02):
 
-- Coletar só o necessário: nome de exibição, e-mail e senha. A localização do usuário é usada apenas no aparelho, para centralizar o mapa, e **não é armazenada**.
+- Coletar só o necessário: nome de exibição, e-mail e senha. A localização do usuário é usada no aparelho, para centralizar o mapa, e **não é armazenada**. Só quando a pessoa pede uma rota acessível o ponto de partida é enviado uma vez para calcular o caminho, e é descartado.
 - **Termo de uso e política de privacidade** em linguagem simples, com aceite registrado no cadastro.
 - Avaliações aparecem com o nome de exibição; o e-mail nunca é exibido.
 - Usuário pode **ver e excluir a conta e seus dados** (`GET/DELETE /me`).

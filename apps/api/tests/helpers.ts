@@ -1,17 +1,17 @@
 import { PrismaClient } from '@prisma/client'
 import { afterAll, beforeAll, beforeEach } from 'vitest'
-import { buildApp, type App } from '../src/app'
+import { buildApp, type App, type BuildAppOptions } from '../src/app'
 import { loadEnv } from '../src/env'
 import { seedCategories } from '../prisma/seed-data'
 
 export const prisma = new PrismaClient()
 
 /** Cria a app de teste e limpa o banco antes de cada teste. */
-export function useTestApp() {
+export function useTestApp(options: Pick<BuildAppOptions, 'routing'> = {}) {
   const ctx = {} as { app: App }
   beforeAll(async () => {
     await seedCategories(prisma)
-    ctx.app = await buildApp({ env: loadEnv(), prisma, logger: false })
+    ctx.app = await buildApp({ env: loadEnv(), prisma, logger: false, ...options })
     await ctx.app.ready()
   })
   beforeEach(async () => {

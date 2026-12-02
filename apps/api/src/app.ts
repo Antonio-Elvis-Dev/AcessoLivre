@@ -16,6 +16,7 @@ import {
 import type { Env } from './env'
 import { AppError } from './lib/errors'
 import { getPrisma } from './lib/prisma'
+import { osrmProvider, type RoutingProvider } from './lib/routing'
 import { LocalStorage } from './lib/storage'
 import authPlugin from './plugins/auth'
 import prismaPlugin from './plugins/prisma'
@@ -26,6 +27,7 @@ import { evaluationRoutes } from './modules/evaluations/routes'
 import { meRoutes } from './modules/me/routes'
 import { placeRoutes } from './modules/places/routes'
 import { rankingRoutes } from './modules/ranking/routes'
+import { routeRoutes } from './modules/routes/routes'
 import { voteRoutes } from './modules/votes/routes'
 
 declare module 'fastify' {
@@ -41,9 +43,11 @@ export interface BuildAppOptions {
   env: Env
   prisma?: PrismaClient
   logger?: boolean
+  /** Roteador a pé; nos testes, um falso. */
+  routing?: RoutingProvider
 }
 
-export async function buildApp({ env, prisma, logger = true }: BuildAppOptions) {
+export async function buildApp({ env, prisma, logger = true, routing }: BuildAppOptions) {
   const app = Fastify({
     logger: logger
       ? { level: env.LOG_LEVEL ?? (env.NODE_ENV === 'production' ? 'info' : 'debug') }
@@ -118,6 +122,10 @@ export async function buildApp({ env, prisma, logger = true }: BuildAppOptions) 
   await app.register(voteRoutes)
   await app.register(rankingRoutes, { prefix: '/ranking' })
   await app.register(meRoutes, { prefix: '/me' })
+  await app.register(routeRoutes, {
+    prefix: '/routes',
+    provider: routing ?? osrmProvider(env.ROUTING_URL),
+  })
 
   return app
 }
