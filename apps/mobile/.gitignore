@@ -19,3 +19,5 @@ npm-debug.*
 *.tsbuildinfo
 /ios
 /android
+scripts/xilogravura/out.json
+scripts/xilogravura/png/

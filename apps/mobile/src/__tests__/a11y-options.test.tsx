@@ -2,6 +2,8 @@ import { act, render, screen } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
 import { AppText } from '../components/AppText'
 import { CategoryBar } from '../components/CategoryBar'
+import { EmptyState } from '../components/States'
+import { Emblema, FaixaCordel } from '../components/Xilogravura'
 import { useSettings } from '../store/settings'
 import { defaultPalette, highContrastPalette, type Palette } from '../theme/colors'
 
@@ -70,5 +72,23 @@ describe('opções de acessibilidade do perfil', () => {
     )
     expect(JSON.stringify(view.toJSON()).length).toBeLessThan(withIcon.length)
     expect(screen.getByLabelText('Mobilidade: 80% de aprovação, 10 respostas')).toBeTruthy()
+  })
+})
+
+describe('identidade em xilogravura', () => {
+  it('ilustrações são decorativas e ficam fora do leitor de tela', async () => {
+    const view = await render(
+      <>
+        <Emblema />
+        <FaixaCordel />
+        <EmptyState message="Nenhum local encontrado nesta área." />
+      </>,
+    )
+    expect(screen.getByText('Nenhum local encontrado nesta área.')).toBeTruthy()
+    expect(screen.queryAllByRole('image')).toHaveLength(0)
+    const hidden = JSON.stringify(view.toJSON()).match(
+      /"importantForAccessibility":"no-hide-descendants"/g,
+    )
+    expect(hidden?.length).toBeGreaterThanOrEqual(3)
   })
 })

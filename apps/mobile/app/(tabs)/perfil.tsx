@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { AppText } from '../../src/components/AppText'
 import { Button } from '../../src/components/Button'
 import { Card, Screen } from '../../src/components/Screen'
+import { Emblema, FaixaCordel } from '../../src/components/Xilogravura'
 import { useMe } from '../../src/hooks/queries'
 import { useText } from '../../src/i18n/texts'
 import { useAuth } from '../../src/store/auth'
@@ -77,7 +78,15 @@ export default function ProfileScreen() {
         </Card>
       ) : (
         <Card>
-          <AppText variant="title">{t('welcome').text}</AppText>
+          <Emblema size={140} />
+          <FaixaCordel />
+          <AppText
+            variant="title"
+            accessibilityLabel={t('welcome').label}
+            accessibilityHint="Entre ou crie uma conta nos botões logo abaixo"
+          >
+            {t('welcome').text}
+          </AppText>
           <AppText>
             Para avaliar locais, confirmar avaliações e entrar no ranking, entre na sua conta.
           </AppText>

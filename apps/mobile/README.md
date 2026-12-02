@@ -39,6 +39,13 @@ Testes: `pnpm mobile test` · Tipos: `pnpm mobile typecheck` · Lint de acessibi
 - **Lint de acessibilidade:** `eslint-plugin-react-native-a11y` com todas as regras como erro (`eslint.config.js`), rodando no CI. Todo elemento com `accessibilityLabel` também tem `accessibilityHint`, e imagens ignoram a inversão de cores do sistema.
 - **Testes de contraste** (`src/__tests__/a11y-options.test.tsx`): as duas paletas são verificadas contra os critérios 1.4.3 (texto ≥ 4,5:1) e 1.4.11 (componentes ≥ 3:1) da WCAG.
 
+## Identidade nordestina
+
+- **Ícone, splash e ícone adaptativo do Android** em estilo xilogravura: sol do sertão em dente de serra, mandacarus, chão riscado e o pino do mapa em barro com o símbolo de acessibilidade. Substituem as imagens padrão do Expo.
+- **Ilustrações no app** (`src/components/Xilogravura.tsx`): emblema no login e na boas-vindas do perfil, faixa de bandeirinhas de cordel e paisagem do sertão nos estados vazios. São decorativas (escondidas do leitor de tela) e, no alto contraste, viram traço amarelo sobre o preto.
+- Tudo é gerado por código em `scripts/xilogravura` (SVG renderizado com Playwright), então dá para ajustar cores e formas e gerar de novo.
+- Textos regionais opcionais ("Oxe, esse lugar tá acessível?"), com a versão clara sempre lida pelo leitor de tela.
+
 ## Privacidade
 
 A localização do usuário é usada **só no aparelho**: centraliza o mapa e calcula distâncias na lista. Para a API vai apenas a área do mapa (ou uma área de ~10 km arredondada), nunca a posição exata. O token fica no armazenamento seguro do aparelho (`expo-secure-store`). As fotos são reduzidas para 1600 px antes do envio.
