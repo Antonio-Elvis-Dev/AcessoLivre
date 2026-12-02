@@ -1,5 +1,6 @@
 import path from 'node:path'
 import Fastify, { type FastifyError } from 'fastify'
+import compress from '@fastify/compress'
 import cors from '@fastify/cors'
 import helmet from '@fastify/helmet'
 import multipart from '@fastify/multipart'
@@ -74,12 +75,10 @@ export async function buildApp({ env, prisma, logger = true }: BuildAppOptions) 
       return reply.status(error.statusCode).send({ message: error.message, code: error.code })
     }
     if (error.statusCode === 429) {
-      return reply
-        .status(429)
-        .send({
-          message: 'Muitas tentativas. Espere um pouco e tente de novo.',
-          code: 'RATE_LIMIT',
-        })
+      return reply.status(429).send({
+        message: 'Muitas tentativas. Espere um pouco e tente de novo.',
+        code: 'RATE_LIMIT',
+      })
     }
     if (error.code === 'FST_REQ_FILE_TOO_LARGE') {
       return reply.status(413).send({
@@ -95,6 +94,8 @@ export async function buildApp({ env, prisma, logger = true }: BuildAppOptions) 
   })
 
   await app.register(prismaPlugin, { client: prisma ?? getPrisma(), disconnectOnClose: !prisma })
+  // Comprime respostas JSON grandes (lista de locais do mapa): ~80% menos dados no 3G/4G (RNF03).
+  await app.register(compress, { global: true, threshold: 1024, encodings: ['gzip', 'deflate'] })
   await app.register(helmet, { crossOriginResourcePolicy: { policy: 'cross-origin' } })
   await app.register(cors, {
     origin: env.CORS_ORIGIN === '*' ? true : env.CORS_ORIGIN.split(',').map((o) => o.trim()),

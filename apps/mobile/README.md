@@ -39,6 +39,13 @@ Testes: `pnpm mobile test` · Tipos: `pnpm mobile typecheck` · Lint de acessibi
 - **Lint de acessibilidade:** `eslint-plugin-react-native-a11y` com todas as regras como erro (`eslint.config.js`), rodando no CI. Todo elemento com `accessibilityLabel` também tem `accessibilityHint`, e imagens ignoram a inversão de cores do sistema.
 - **Testes de contraste** (`src/__tests__/a11y-options.test.tsx`): as duas paletas são verificadas contra os critérios 1.4.3 (texto ≥ 4,5:1) e 1.4.11 (componentes ≥ 3:1) da WCAG.
 
+## Desempenho do mapa (RNF03, até 3 s)
+
+- **Medição no celular:** o app mede o tempo desde o início do JavaScript até o mapa estar pronto com os locais da API e mostra o resultado no **Perfil → Desempenho** (e no terminal do Expo como `[RNF03] mapa pronto em ... ms`). Use isso para registrar o teste em celular intermediário. No Expo Go em modo de desenvolvimento o tempo é maior que num build de produção.
+- **Cache dos últimos locais:** na abertura, os marcadores da última visita aparecem na hora, enquanto a lista atualizada chega.
+- **Área de busca com margem e encaixada numa grade:** pequenos arrastos não disparam nova busca e os marcadores logo fora da tela já vêm carregados.
+- **API:** índice espacial GiST, resposta comprimida com gzip e um teste automatizado (`apps/api/tests/performance.test.ts`) que cobra menos de 300 ms para listar 300 de 5.000 locais (medido: ~10 ms).
+
 ## Identidade nordestina
 
 - **Ícone, splash e ícone adaptativo do Android** em estilo xilogravura: sol do sertão em dente de serra, mandacarus, chão riscado e o pino do mapa em barro com o símbolo de acessibilidade. Substituem as imagens padrão do Expo.

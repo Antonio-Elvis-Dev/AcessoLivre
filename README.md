@@ -382,7 +382,7 @@ pnpm mobile test
 - **API:** testes unitários do cálculo do selo e testes de integração das rotas principais (Vitest + banco de teste).
 - **App:** testes de componentes com React Native Testing Library, incluindo checagem de rótulos de acessibilidade.
 - **Acessibilidade:** lint com `eslint-plugin-react-native-a11y`, checklist manual da WCAG 2.2 AA e testes reais com TalkBack e VoiceOver.
-- **Desempenho:** medir o tempo de carregamento do mapa em celular intermediário (meta de até 3 segundos, RNF03).
+- **Desempenho:** medir o tempo de carregamento do mapa em celular intermediário (meta de até 3 segundos, RNF03). O app mostra a última medição em Perfil → Desempenho, e a API tem teste de tempo da consulta do mapa.
 - **Usabilidade:** testes com usuários na etapa 4.
 
 ## 18. Fluxo de trabalho no Git

@@ -19,6 +19,7 @@ import { useUserLocation } from '../../src/hooks/useUserLocation'
 import { useText } from '../../src/i18n/texts'
 import { radius, spacing, useTheme } from '../../src/theme'
 import { ARAPIRACA, bboxFromRegion } from '../../src/utils/geo'
+import { loadCachedPlaces, reportMapLoaded, saveCachedPlaces } from '../../src/utils/perf'
 
 const INITIAL_REGION: Region = { ...ARAPIRACA, latitudeDelta: 0.03, longitudeDelta: 0.03 }
 
@@ -45,6 +46,8 @@ export default function MapScreen() {
   const [selected, setSelected] = useState<PlaceSummary | null>(null)
   const [category, setCategory] = useState<CategorySlug | undefined>()
   const [screenReader, setScreenReader] = useState(false)
+  const [mapReady, setMapReady] = useState(false)
+  const [cachedPlaces, setCachedPlaces] = useState<PlaceSummary[]>([])
   const location = useUserLocation()
 
   useEffect(() => {
@@ -61,16 +64,25 @@ export default function MapScreen() {
   }, [])
 
   const bbox = useMemo(() => bboxFromRegion(region), [region])
-  const {
-    data: places = [],
-    isFetching,
-    isError,
-    refetch,
-  } = usePlaces({
+  const { data, isFetching, isError, isSuccess, refetch } = usePlaces({
     bbox,
     acessivelPara: category,
     limit: 300,
   })
+  // Enquanto a primeira resposta não chega, mostra os locais da última visita (RNF03).
+  const places = data ?? cachedPlaces
+
+  useEffect(() => {
+    void loadCachedPlaces().then(setCachedPlaces)
+  }, [])
+
+  useEffect(() => {
+    if (isSuccess && data && !category) void saveCachedPlaces(data)
+  }, [isSuccess, data, category])
+
+  useEffect(() => {
+    if (mapReady && isSuccess) reportMapLoaded()
+  }, [mapReady, isSuccess])
 
   async function goToMyLocation() {
     const c = await location.locate()
@@ -122,6 +134,7 @@ export default function MapScreen() {
           style={styles.flex}
           initialRegion={INITIAL_REGION}
           onRegionChangeComplete={setRegion}
+          onMapReady={() => setMapReady(true)}
           mapType={CUSTOM_TILES_URL && Platform.OS === 'android' ? 'none' : 'standard'}
           showsUserLocation={!!location.coords}
           showsPointsOfInterests={false}

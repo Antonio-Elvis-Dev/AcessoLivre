@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { useAuth } from '../src/store/auth'
+import '../src/utils/perf' // inicia o relógio do RNF03 o mais cedo possível
 import { FONT_FILES, useTheme } from '../src/theme'
 
 export default function RootLayout() {
