@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import { router, useNavigation } from 'expo-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AccessibilityInfo, Platform, ScrollView, StyleSheet, View } from 'react-native'
+import { AccessibilityInfo, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import MapView, { Marker, UrlTile, type Region } from 'react-native-maps'
 import {
   CATEGORIES,
@@ -153,7 +153,9 @@ export default function MapScreen() {
           ) : null}
           {places.map((p) => (
             <Marker
-              key={p.id}
+              // Com tracksViewChanges={false}, o Android não redesenha o marcador quando ele é
+              // selecionado. Trocar a key remonta só esse marcador, com a borda de destaque.
+              key={selected?.id === p.id ? `${p.id}-sel` : p.id}
               coordinate={{ latitude: p.lat, longitude: p.lng }}
               onPress={(e) => {
                 e.stopPropagation()
@@ -182,23 +184,36 @@ export default function MapScreen() {
           <AppText variant="caption">{ATTRIBUTION}</AppText>
         </View>
 
-        {isFetching ? (
-          <View
-            style={[styles.status, { backgroundColor: colors.surface }]}
-            accessibilityLiveRegion="polite"
-          >
-            <AppText variant="caption">Carregando locais...</AppText>
-          </View>
-        ) : isError ? (
-          <View
-            style={[styles.status, { backgroundColor: colors.surface }]}
-            accessibilityLiveRegion="polite"
-          >
-            <AppText variant="caption" color={colors.danger} onPress={() => refetch()}>
-              Não deu para carregar os locais. Toque para tentar de novo.
-            </AppText>
-          </View>
-        ) : null}
+        <View style={styles.statusStack} pointerEvents="box-none">
+          {isFetching ? (
+            <View
+              style={[styles.status, { backgroundColor: colors.surface }]}
+              accessibilityLiveRegion="polite"
+            >
+              <AppText variant="caption">Carregando locais...</AppText>
+            </View>
+          ) : isError ? (
+            <Pressable
+              style={[styles.status, { backgroundColor: colors.surface }]}
+              accessibilityRole="button"
+              accessibilityLiveRegion="polite"
+              accessibilityHint="Busca os locais de novo"
+              onPress={() => refetch()}
+            >
+              <AppText variant="caption" color={colors.danger}>
+                Não deu para carregar os locais. Toque para tentar de novo.
+              </AppText>
+            </Pressable>
+          ) : null}
+          {location.error ? (
+            <View
+              style={[styles.status, { backgroundColor: colors.surface }]}
+              accessibilityLiveRegion="polite"
+            >
+              <AppText variant="caption">{location.error} O mapa continua em Arapiraca.</AppText>
+            </View>
+          ) : null}
+        </View>
 
         <View style={styles.fabs}>
           <Button
@@ -226,13 +241,6 @@ export default function MapScreen() {
             }
           />
         </View>
-        {location.denied ? (
-          <View style={[styles.status, { backgroundColor: colors.surface }]}>
-            <AppText variant="caption">
-              Sem permissão de localização. O mapa continua em Arapiraca.
-            </AppText>
-          </View>
-        ) : null}
 
         {selected ? (
           <View
@@ -292,10 +300,15 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     opacity: 0.9,
   },
-  status: {
+  statusStack: {
     position: 'absolute',
     top: spacing.sm,
-    alignSelf: 'center',
+    left: spacing.md,
+    right: spacing.md,
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  status: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
     borderRadius: radius.pill,

@@ -23,6 +23,7 @@ export default function NewPlaceScreen() {
   const params = useLocalSearchParams<{ lat?: string; lng?: string }>()
   const { colors } = useTheme()
   const token = useAuth((s) => s.token)
+  const hydrated = useAuth((s) => s.hydrated)
   const queryClient = useQueryClient()
   const location = useUserLocation()
   const [name, setName] = useState('')
@@ -35,8 +36,12 @@ export default function NewPlaceScreen() {
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
-    if (!token) router.replace('/login')
-  }, [token])
+    if (hydrated && !token) {
+      // Depois de entrar, volta para este formulário com a mesma posição do mapa.
+      const qs = params.lat && params.lng ? `?lat=${params.lat}&lng=${params.lng}` : ''
+      router.replace({ pathname: '/login', params: { next: `/local/novo${qs}` } })
+    }
+  }, [hydrated, token, params.lat, params.lng])
 
   const save = useMutation({
     mutationFn: api.createPlace,
@@ -137,6 +142,11 @@ export default function NewPlaceScreen() {
           loading={location.loading}
           onPress={useMyLocation}
         />
+        {location.error ? (
+          <AppText variant="caption" color={colors.danger} accessibilityLiveRegion="polite">
+            {location.error}
+          </AppText>
+        ) : null}
         {errors.lat ? (
           <AppText variant="caption" color={colors.danger}>
             {errors.lat}

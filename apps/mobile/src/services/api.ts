@@ -52,6 +52,20 @@ export function resolveBaseUrl(
 
 export const API_URL = resolveBaseUrl()
 
+/**
+ * Endereço de uma foto. A API guarda as fotos em /uploads e monta a URL com PUBLIC_URL,
+ * que pode faltar (URL relativa, que o <Image> não abre) ou ter ficado velha quando o
+ * IP do computador muda na rede. Como as fotos sempre saem da própria API, usamos o
+ * mesmo endereço que o app já usa para falar com ela.
+ */
+export function resolvePhotoUrl(url: string, base: string = API_URL): string {
+  const path = url.replace(/^\w+:\/\/[^/]+/, '')
+  if (!/^\w+:\/\//.test(url) || path.startsWith('/uploads/')) {
+    return base + (path.startsWith('/') ? path : `/${path}`)
+  }
+  return url
+}
+
 if (__DEV__) console.log(`[api] usando ${API_URL}`)
 
 /** Tempo máximo de espera por uma resposta antes de mostrar o erro de conexão. */

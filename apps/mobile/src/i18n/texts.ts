@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { useSettings } from '../store/settings'
 
 /**
@@ -20,7 +21,7 @@ const TEXTS = {
   },
   welcome: {
     regional: 'Bem-vindo, cabra bom! Aqui a gente mapeia junto a acessibilidade da cidade.',
-    clear: 'Bem-vindo! Aqui a comunidade mapeia a acessibilidade da cidade.',
+    clear: 'Boas-vindas! Aqui a comunidade mapeia a acessibilidade da cidade.',
   },
 } as const
 
@@ -28,8 +29,13 @@ export type TextKey = keyof typeof TEXTS
 
 export function useText() {
   const regional = useSettings((s) => s.regionalLanguage)
-  return (key: TextKey) => ({
-    text: regional ? TEXTS[key].regional : TEXTS[key].clear,
-    label: TEXTS[key].clear,
-  })
+  // Função estável: as telas usam `t` nas dependências do useEffect que define o título.
+  // Sem o useCallback, o título era redefinido a cada renderização.
+  return useCallback(
+    (key: TextKey) => ({
+      text: regional ? TEXTS[key].regional : TEXTS[key].clear,
+      label: TEXTS[key].clear,
+    }),
+    [regional],
+  )
 }

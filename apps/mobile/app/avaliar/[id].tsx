@@ -17,6 +17,7 @@ import { useCategories, usePlace } from '../../src/hooks/queries'
 import { useText } from '../../src/i18n/texts'
 import { api } from '../../src/services/api'
 import { useAuth } from '../../src/store/auth'
+import { useFlash } from '../../src/store/flash'
 import { radius, spacing, TOUCH_MIN, useTheme } from '../../src/theme'
 
 const MAX_PHOTOS = 3
@@ -34,6 +35,8 @@ export default function EvaluateScreen() {
   const { colors } = useTheme()
   const t = useText()
   const token = useAuth((s) => s.token)
+  const hydrated = useAuth((s) => s.hydrated)
+  const flash = useFlash((s) => s.show)
   const queryClient = useQueryClient()
   const categories = useCategories()
   const place = usePlace(id)
@@ -44,8 +47,9 @@ export default function EvaluateScreen() {
   const [photoError, setPhotoError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!token) router.replace('/login')
-  }, [token])
+    if (hydrated && !token)
+      router.replace({ pathname: '/login', params: { next: `/avaliar/${id}` } })
+  }, [hydrated, token, id])
 
   // Preenche com a avaliação anterior, se houver (uma vez, durante a renderização,
   // como recomenda o React, em vez de um efeito que renderiza duas vezes).
@@ -93,11 +97,12 @@ export default function EvaluateScreen() {
       void queryClient.invalidateQueries({ queryKey: ['ranking'] })
       void queryClient.invalidateQueries({ queryKey: ['me'] })
       const msg = t('thanks')
-      AccessibilityInfo.announceForAccessibility(
-        failed.length
-          ? `${msg.label} Mas não deu para enviar ${failed.length} foto(s).`
-          : msg.label,
-      )
+      const photoNote = failed.length
+        ? ` Mas não deu para enviar ${failed.length === 1 ? '1 foto' : `${failed.length} fotos`}. Tente de novo pela opção Atualizar minha avaliação.`
+        : ''
+      // Mostra o aviso na tela do local (antes só o leitor de tela recebia a confirmação).
+      flash(msg.text + photoNote, failed.length ? 'warning' : 'success')
+      AccessibilityInfo.announceForAccessibility(msg.label + photoNote)
       router.back()
     },
   })
@@ -126,6 +131,8 @@ export default function EvaluateScreen() {
   if (categories.isLoading || place.isLoading) return <Loading />
   if (categories.isError)
     return <ErrorState message={(categories.error as Error).message} onRetry={categories.refetch} />
+  if (place.isError || !place.data)
+    return <ErrorState message="Local não encontrado." onRetry={place.refetch} />
 
   return (
     <Screen>

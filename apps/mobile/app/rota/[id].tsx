@@ -136,10 +136,9 @@ export default function RouteScreen() {
             onPress={calculate}
             accessibilityHint="Pede sua localização e calcula o caminho a pé"
           />
-          {location.denied ? (
+          {location.error ? (
             <AppText color={colors.danger} accessibilityLiveRegion="polite">
-              Sem permissão de localização. Libere nas configurações do celular ou use o app de
-              mapas.
+              {location.error} Você também pode abrir o caminho no app de mapas, logo abaixo.
             </AppText>
           ) : null}
         </Card>

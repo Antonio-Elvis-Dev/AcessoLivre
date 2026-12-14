@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
+import { useEffect } from 'react'
 import { AccessibilityInfo, Linking, StyleSheet, View } from 'react-native'
 import { PLACE_TYPE_LABELS, type PlaceDetail, type VoteType } from '@acessolivre/shared'
 import { AppText } from '../../src/components/AppText'
@@ -13,6 +14,7 @@ import { queryKeys, usePlace } from '../../src/hooks/queries'
 import { useText } from '../../src/i18n/texts'
 import { api } from '../../src/services/api'
 import { useAuth } from '../../src/store/auth'
+import { useFlash } from '../../src/store/flash'
 import { spacing, useTheme } from '../../src/theme'
 
 /** Detalhe do local com selo (RF03) e confirmar/contestar avaliações (RF04). */
@@ -23,6 +25,10 @@ export default function PlaceDetailScreen() {
   const user = useAuth((s) => s.user)
   const queryClient = useQueryClient()
   const { data: place, isLoading, isError, error, refetch } = usePlace(id)
+  const flash = useFlash()
+  const clearFlash = flash.clear
+  // O aviso ("Avaliação enviada") some quando a pessoa sai do local.
+  useEffect(() => clearFlash, [clearFlash])
 
   const vote = useMutation({
     mutationFn: ({ evaluationId, type }: { evaluationId: string; type: VoteType | null }) =>
@@ -67,7 +73,10 @@ export default function PlaceDetailScreen() {
       />
     )
 
-  const goEvaluate = () => (user ? router.push(`/avaliar/${place.id}`) : router.push('/login'))
+  const goEvaluate = () =>
+    user
+      ? router.push(`/avaliar/${place.id}`)
+      : router.push({ pathname: '/login', params: { next: `/avaliar/${place.id}` } })
   const openInMaps = () =>
     Linking.openURL(
       `https://www.openstreetmap.org/?mlat=${place.lat}&mlon=${place.lng}#map=19/${place.lat}/${place.lng}`,
@@ -76,6 +85,22 @@ export default function PlaceDetailScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: place.name }} />
+      {flash.message ? (
+        <View
+          style={[
+            styles.flash,
+            {
+              borderColor: flash.tone === 'success' ? colors.success : colors.danger,
+              backgroundColor: colors.surface,
+            },
+          ]}
+        >
+          <AppText color={flash.tone === 'success' ? colors.success : colors.danger}>
+            {flash.tone === 'success' ? '✓ ' : '! '}
+            {flash.message}
+          </AppText>
+        </View>
+      ) : null}
       <View style={styles.gap}>
         <AppText variant="title">{place.name}</AppText>
         <AppText muted>
@@ -193,4 +218,7 @@ export default function PlaceDetailScreen() {
   )
 }
 
-const styles = StyleSheet.create({ gap: { gap: spacing.xs } })
+const styles = StyleSheet.create({
+  gap: { gap: spacing.xs },
+  flash: { borderWidth: 2, borderRadius: 12, padding: spacing.md },
+})
