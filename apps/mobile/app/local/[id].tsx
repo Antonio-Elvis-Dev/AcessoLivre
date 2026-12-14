@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { useEffect } from 'react'
-import { AccessibilityInfo, Linking, StyleSheet, View } from 'react-native'
+import { AccessibilityInfo, StyleSheet, View } from 'react-native'
 import { PLACE_TYPE_LABELS, type PlaceDetail, type VoteType } from '@acessolivre/shared'
 import { AppText } from '../../src/components/AppText'
 import { Button } from '../../src/components/Button'
@@ -16,6 +16,7 @@ import { api } from '../../src/services/api'
 import { useAuth } from '../../src/store/auth'
 import { useFlash } from '../../src/store/flash'
 import { spacing, useTheme } from '../../src/theme'
+import { openInMaps } from '../../src/utils/maps'
 
 /** Detalhe do local com selo (RF03) e confirmar/contestar avaliações (RF04). */
 export default function PlaceDetailScreen() {
@@ -77,10 +78,7 @@ export default function PlaceDetailScreen() {
     user
       ? router.push(`/avaliar/${place.id}`)
       : router.push({ pathname: '/login', params: { next: `/avaliar/${place.id}` } })
-  const openInMaps = () =>
-    Linking.openURL(
-      `https://www.openstreetmap.org/?mlat=${place.lat}&mlon=${place.lng}#map=19/${place.lat}/${place.lng}`,
-    )
+  const openMaps = () => openInMaps({ lat: place.lat, lng: place.lng, name: place.name })
 
   return (
     <Screen>
@@ -134,10 +132,11 @@ export default function PlaceDetailScreen() {
         onPress={() => router.push(`/rota/${place.id}`)}
       />
       <Button
-        label="Abrir no mapa (OpenStreetMap)"
+        label="Abrir no app de mapas"
         variant="secondary"
         icon="navigate"
-        onPress={openInMaps}
+        accessibilityHint="Abre o local no app de mapas do celular"
+        onPress={openMaps}
       />
 
       {place.highlights.length ? (

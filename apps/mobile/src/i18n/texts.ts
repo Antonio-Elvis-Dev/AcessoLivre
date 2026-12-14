@@ -20,7 +20,7 @@ const TEXTS = {
     clear: 'Nenhum local encontrado nesta área.',
   },
   welcome: {
-    regional: 'Bem-vindo, cabra bom! Aqui a gente mapeia junto a acessibilidade da cidade.',
+    regional: 'Chegue, visse! Aqui a gente mapeia junto a acessibilidade da cidade.',
     clear: 'Boas-vindas! Aqui a comunidade mapeia a acessibilidade da cidade.',
   },
 } as const

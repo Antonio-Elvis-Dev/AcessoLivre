@@ -227,6 +227,28 @@ describe('avaliações, selo e votos', () => {
     expect(detail.evaluations[0].photos).toHaveLength(3)
   })
 
+  it('mantém as fotos quando a pessoa atualiza a avaliação', async () => {
+    const a = await createUser(ctx.app)
+    const place = await createPlace(ctx.app, a.token)
+    const first = (await evaluate(ctx.app, a.token, place.id, ALL_YES)).json().evaluation.id
+    const m = multipart(PNG)
+    const up = await ctx.app.inject({
+      method: 'POST',
+      url: `/evaluations/${first}/photos`,
+      payload: m.body,
+      headers: { ...m.headers, ...a.auth },
+    })
+    expect(up.statusCode).toBe(201)
+
+    const updated = (await evaluate(ctx.app, a.token, place.id, ALL_YES)).json().evaluation
+    expect(updated.id).not.toBe(first)
+    expect(updated.photos).toHaveLength(1)
+
+    const detail = (await ctx.app.inject({ method: 'GET', url: `/places/${place.id}` })).json()
+    expect(detail.evaluations).toHaveLength(1)
+    expect(detail.evaluations[0].photos).toHaveLength(1)
+  })
+
   it('apaga a própria avaliação e recalcula o selo', async () => {
     const [a, b] = [await createUser(ctx.app), await createUser(ctx.app)]
     const place = await createPlace(ctx.app, a.token)

@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { router, useLocalSearchParams } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { Ionicons } from '@expo/vector-icons'
+import { useEffect, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
+import MapView from 'react-native-maps'
 import {
   createPlaceSchema,
   PLACE_TYPE_LABELS,
@@ -16,8 +18,9 @@ import { TextField } from '../../src/components/TextField'
 import { useUserLocation } from '../../src/hooks/useUserLocation'
 import { api, RequestError } from '../../src/services/api'
 import { useAuth } from '../../src/store/auth'
-import { spacing, useTheme } from '../../src/theme'
+import { radius, spacing, useTheme } from '../../src/theme'
 import { fieldErrors } from '../../src/utils/form'
+import { ARAPIRACA } from '../../src/utils/geo'
 
 export default function NewPlaceScreen() {
   const params = useLocalSearchParams<{ lat?: string; lng?: string }>()
@@ -33,7 +36,17 @@ export default function NewPlaceScreen() {
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
     params.lat && params.lng ? { lat: Number(params.lat), lng: Number(params.lng) } : null,
   )
+  /** De onde veio a posição: centro do mapa principal, GPS ou ajuste no mini-mapa. */
+  const [source, setSource] = useState<'mapa' | 'gps' | 'ajuste' | null>(coords ? 'mapa' : null)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [scrollLocked, setScrollLocked] = useState(false)
+  const miniMapRef = useRef<MapView>(null)
+  // Só vale como ajuste quando a pessoa mexe no mini-mapa (o mapa também se move sozinho
+  // ao abrir e ao usar o GPS).
+  const touchedMap = useRef(false)
+  const [initialCenter] = useState(() =>
+    coords ? { latitude: coords.lat, longitude: coords.lng } : ARAPIRACA,
+  )
 
   useEffect(() => {
     if (hydrated && !token) {
@@ -53,7 +66,15 @@ export default function NewPlaceScreen() {
 
   async function useMyLocation() {
     const c = await location.locate()
-    if (c) setCoords({ lat: c.latitude, lng: c.longitude })
+    if (c) {
+      touchedMap.current = false
+      setCoords({ lat: c.latitude, lng: c.longitude })
+      setSource('gps')
+      miniMapRef.current?.animateToRegion(
+        { ...c, latitudeDelta: 0.003, longitudeDelta: 0.003 },
+        400,
+      )
+    }
   }
 
   function submit() {
@@ -78,7 +99,7 @@ export default function NewPlaceScreen() {
   const apiError = save.error instanceof RequestError ? save.error.message : null
 
   return (
-    <Screen>
+    <Screen scrollEnabled={!scrollLocked}>
       <AppText>Cadastre um lugar que ainda não está no mapa. Depois você já pode avaliar.</AppText>
       <TextField
         label="Nome do local"
@@ -128,12 +149,44 @@ export default function NewPlaceScreen() {
 
       <Card>
         <AppText variant="label">Posição no mapa</AppText>
+        <AppText variant="caption" muted>
+          Arraste o mapa até o pino ficar em cima da entrada do local.
+        </AppText>
+        <View
+          style={[styles.miniMap, { borderColor: colors.border }]}
+          onTouchStart={() => {
+            touchedMap.current = true
+            setScrollLocked(true)
+          }}
+          onTouchEnd={() => setScrollLocked(false)}
+          onTouchCancel={() => setScrollLocked(false)}
+        >
+          <MapView
+            ref={miniMapRef}
+            style={styles.flex}
+            initialRegion={{ ...initialCenter, latitudeDelta: 0.004, longitudeDelta: 0.004 }}
+            onRegionChangeComplete={(r) => {
+              if (!touchedMap.current) return
+              setCoords({ lat: r.latitude, lng: r.longitude })
+              setSource('ajuste')
+            }}
+            toolbarEnabled={false}
+            showsPointsOfInterests={false}
+            accessibilityLabel="Mapa para ajustar a posição do local"
+            accessibilityHint="Arraste para mover. Com leitor de tela, use o botão Usar minha localização"
+          />
+          <View style={styles.pin} pointerEvents="none">
+            <Ionicons name="location" size={44} color={colors.primary} accessible={false} />
+          </View>
+        </View>
         <AppText variant="caption" muted accessibilityLiveRegion="polite">
-          {coords
-            ? params.lat && coords.lat === Number(params.lat)
-              ? 'Usando o centro do mapa. Se você está no local, use sua localização para mais precisão.'
-              : 'Usando sua localização atual.'
-            : 'Nenhuma posição escolhida ainda.'}
+          {source === 'ajuste'
+            ? 'Posição ajustada no mapa.'
+            : source === 'gps'
+              ? 'Usando sua localização atual. Arraste o mapa se precisar ajustar.'
+              : source === 'mapa'
+                ? 'Usando o centro do mapa. Se você está no local, use sua localização para mais precisão.'
+                : 'Nenhuma posição escolhida ainda.'}
         </AppText>
         <Button
           variant="secondary"
@@ -166,5 +219,15 @@ export default function NewPlaceScreen() {
 
 const styles = StyleSheet.create({
   gap: { gap: spacing.xs },
+  flex: { flex: 1 },
+  miniMap: { height: 240, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1 },
+  // A ponta do ícone "location" fica embaixo: sobe meio ícone para a ponta marcar o centro.
+  pin: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    marginLeft: -22,
+    marginTop: -44,
+  },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 })

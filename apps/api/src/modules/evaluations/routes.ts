@@ -65,11 +65,15 @@ export async function evaluationRoutes(app: AppInstance) {
       const idByKey = new Map(questions.map((q) => [q.key, q.id]))
 
       const evaluation = await app.prisma.$transaction(async (tx) => {
+        const previous = await tx.evaluation.findMany({
+          where: { placeId, userId, isCurrent: true },
+          select: { id: true },
+        })
         await tx.evaluation.updateMany({
           where: { placeId, userId, isCurrent: true },
           data: { isCurrent: false },
         })
-        return tx.evaluation.create({
+        const created = await tx.evaluation.create({
           data: {
             placeId,
             userId,
@@ -82,6 +86,23 @@ export async function evaluationRoutes(app: AppInstance) {
             },
           },
         })
+        // As fotos já enviadas acompanham a avaliação atualizada (as mais recentes, até o
+        // limite), para não sumirem do local quando a pessoa atualiza as respostas.
+        if (previous.length) {
+          const photos = await tx.photo.findMany({
+            where: { evaluationId: { in: previous.map((e) => e.id) } },
+            orderBy: { createdAt: 'desc' },
+            take: MAX_PHOTOS_PER_EVALUATION,
+            select: { id: true },
+          })
+          if (photos.length) {
+            await tx.photo.updateMany({
+              where: { id: { in: photos.map((p) => p.id) } },
+              data: { evaluationId: created.id },
+            })
+          }
+        }
+        return created
       })
 
       const seal = await refreshPlaceSeal(app.prisma, placeId)
