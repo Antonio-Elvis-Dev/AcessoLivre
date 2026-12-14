@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
-import { AccessibilityInfo, Linking, StyleSheet, View } from 'react-native'
+import { useEffect } from 'react'
+import { AccessibilityInfo, StyleSheet, View } from 'react-native'
 import { PLACE_TYPE_LABELS, type PlaceDetail, type VoteType } from '@acessolivre/shared'
 import { AppText } from '../../src/components/AppText'
 import { Button } from '../../src/components/Button'
@@ -13,7 +14,9 @@ import { queryKeys, usePlace } from '../../src/hooks/queries'
 import { useText } from '../../src/i18n/texts'
 import { api } from '../../src/services/api'
 import { useAuth } from '../../src/store/auth'
+import { useFlash } from '../../src/store/flash'
 import { spacing, useTheme } from '../../src/theme'
+import { openInMaps } from '../../src/utils/maps'
 
 /** Detalhe do local com selo (RF03) e confirmar/contestar avaliações (RF04). */
 export default function PlaceDetailScreen() {
@@ -23,6 +26,10 @@ export default function PlaceDetailScreen() {
   const user = useAuth((s) => s.user)
   const queryClient = useQueryClient()
   const { data: place, isLoading, isError, error, refetch } = usePlace(id)
+  const flash = useFlash()
+  const clearFlash = flash.clear
+  // O aviso ("Avaliação enviada") some quando a pessoa sai do local.
+  useEffect(() => clearFlash, [clearFlash])
 
   const vote = useMutation({
     mutationFn: ({ evaluationId, type }: { evaluationId: string; type: VoteType | null }) =>
@@ -67,15 +74,31 @@ export default function PlaceDetailScreen() {
       />
     )
 
-  const goEvaluate = () => (user ? router.push(`/avaliar/${place.id}`) : router.push('/login'))
-  const openInMaps = () =>
-    Linking.openURL(
-      `https://www.openstreetmap.org/?mlat=${place.lat}&mlon=${place.lng}#map=19/${place.lat}/${place.lng}`,
-    )
+  const goEvaluate = () =>
+    user
+      ? router.push(`/avaliar/${place.id}`)
+      : router.push({ pathname: '/login', params: { next: `/avaliar/${place.id}` } })
+  const openMaps = () => openInMaps({ lat: place.lat, lng: place.lng, name: place.name })
 
   return (
     <Screen>
       <Stack.Screen options={{ title: place.name }} />
+      {flash.message ? (
+        <View
+          style={[
+            styles.flash,
+            {
+              borderColor: flash.tone === 'success' ? colors.success : colors.danger,
+              backgroundColor: colors.surface,
+            },
+          ]}
+        >
+          <AppText color={flash.tone === 'success' ? colors.success : colors.danger}>
+            {flash.tone === 'success' ? '✓ ' : '! '}
+            {flash.message}
+          </AppText>
+        </View>
+      ) : null}
       <View style={styles.gap}>
         <AppText variant="title">{place.name}</AppText>
         <AppText muted>
@@ -109,10 +132,11 @@ export default function PlaceDetailScreen() {
         onPress={() => router.push(`/rota/${place.id}`)}
       />
       <Button
-        label="Abrir no mapa (OpenStreetMap)"
+        label="Abrir no app de mapas"
         variant="secondary"
         icon="navigate"
-        onPress={openInMaps}
+        accessibilityHint="Abre o local no app de mapas do celular"
+        onPress={openMaps}
       />
 
       {place.highlights.length ? (
@@ -193,4 +217,7 @@ export default function PlaceDetailScreen() {
   )
 }
 
-const styles = StyleSheet.create({ gap: { gap: spacing.xs } })
+const styles = StyleSheet.create({
+  gap: { gap: spacing.xs },
+  flash: { borderWidth: 2, borderRadius: 12, padding: spacing.md },
+})

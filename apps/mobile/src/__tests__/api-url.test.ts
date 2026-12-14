@@ -1,4 +1,4 @@
-import { resolveBaseUrl } from '../services/api'
+import { resolveBaseUrl, resolvePhotoUrl } from '../services/api'
 
 describe('resolveBaseUrl', () => {
   it('usa o IP do Metro quando não há .env', () => {
@@ -26,5 +26,28 @@ describe('resolveBaseUrl', () => {
 
   it('cai em localhost sem .env e sem Metro', () => {
     expect(resolveBaseUrl(undefined, undefined)).toBe('http://localhost:3333')
+  })
+})
+
+describe('resolvePhotoUrl', () => {
+  const base = 'http://192.168.1.20:3333'
+
+  it('completa a URL relativa com o endereço da API', () => {
+    expect(resolvePhotoUrl('/uploads/a.jpg', base)).toBe(`${base}/uploads/a.jpg`)
+  })
+
+  it('troca um PUBLIC_URL velho ou local pelo endereço atual da API', () => {
+    expect(resolvePhotoUrl('http://10.154.160.1:3333/uploads/a.jpg', base)).toBe(
+      `${base}/uploads/a.jpg`,
+    )
+    expect(resolvePhotoUrl('http://localhost:3333/uploads/a.jpg', base)).toBe(
+      `${base}/uploads/a.jpg`,
+    )
+  })
+
+  it('mantém fotos servidas por outro endereço (ex.: um CDN)', () => {
+    expect(resolvePhotoUrl('https://cdn.exemplo.org/fotos/a.jpg', base)).toBe(
+      'https://cdn.exemplo.org/fotos/a.jpg',
+    )
   })
 })

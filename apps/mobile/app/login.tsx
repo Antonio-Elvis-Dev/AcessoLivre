@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { loginSchema } from '@acessolivre/shared'
 import { AppText } from '../src/components/AppText'
@@ -11,10 +11,13 @@ import { api } from '../src/services/api'
 import { useAuth } from '../src/store/auth'
 import { useTheme } from '../src/theme'
 import { fieldErrors } from '../src/utils/form'
+import { safeNext } from '../src/utils/next'
 
 export default function LoginScreen() {
   const { colors } = useTheme()
   const signIn = useAuth((s) => s.signIn)
+  const { next } = useLocalSearchParams<{ next?: string }>()
+  const target = safeNext(next)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -23,7 +26,9 @@ export default function LoginScreen() {
     mutationFn: api.login,
     onSuccess: async ({ token, user }) => {
       await signIn(token, user)
-      if (router.canGoBack()) router.back()
+      // Volta para o que a pessoa ia fazer (ex.: avaliar um local), em vez de perder o caminho.
+      if (target) router.replace(target)
+      else if (router.canGoBack()) router.back()
       else router.replace('/')
     },
   })
@@ -69,7 +74,7 @@ export default function LoginScreen() {
       <Button
         label="Ainda não tenho conta"
         variant="ghost"
-        onPress={() => router.replace('/cadastro')}
+        onPress={() => router.replace({ pathname: '/cadastro', params: next ? { next } : {} })}
       />
     </Screen>
   )

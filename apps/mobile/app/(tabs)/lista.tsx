@@ -90,9 +90,9 @@ export default function ListScreen() {
         loading={location.loading}
         onPress={() => void location.locate()}
       />
-      {location.denied ? (
-        <AppText variant="caption" muted>
-          Sem permissão de localização. Mostrando os locais mais avaliados.
+      {location.error ? (
+        <AppText variant="caption" muted accessibilityLiveRegion="polite">
+          {location.error} Mostrando os locais sem ordem de distância.
         </AppText>
       ) : null}
       <AppText variant="label" accessibilityRole="header">

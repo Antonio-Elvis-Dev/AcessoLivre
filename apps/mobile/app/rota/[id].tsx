@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { useMutation } from '@tanstack/react-query'
 import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AccessibilityInfo, Linking, StyleSheet, View } from 'react-native'
+import { AccessibilityInfo, StyleSheet, View } from 'react-native'
 import MapView, { Marker, Polyline } from 'react-native-maps'
 import type { AccessibleRoute, PlaceSummary } from '@acessolivre/shared'
 import { AppText } from '../../src/components/AppText'
@@ -14,6 +14,7 @@ import { useUserLocation } from '../../src/hooks/useUserLocation'
 import { api } from '../../src/services/api'
 import { radius, spacing, useTheme } from '../../src/theme'
 import { formatDistance } from '../../src/utils/geo'
+import { openInMaps } from '../../src/utils/maps'
 
 function formatMinutes(seconds: number) {
   const min = Math.max(1, Math.round(seconds / 60))
@@ -85,9 +86,7 @@ export default function RouteScreen() {
 
   const dest = place.data
   const openExternal = () =>
-    Linking.openURL(
-      `https://www.google.com/maps/dir/?api=1&destination=${dest.lat},${dest.lng}&travelmode=walking`,
-    )
+    openInMaps({ lat: dest.lat, lng: dest.lng, name: dest.name }, { walking: true })
 
   const marker = (p: PlaceSummary, kind: 'barreira' | 'apoio') => (
     <Marker
@@ -136,10 +135,9 @@ export default function RouteScreen() {
             onPress={calculate}
             accessibilityHint="Pede sua localização e calcula o caminho a pé"
           />
-          {location.denied ? (
+          {location.error ? (
             <AppText color={colors.danger} accessibilityLiveRegion="polite">
-              Sem permissão de localização. Libere nas configurações do celular ou use o app de
-              mapas.
+              {location.error} Você também pode abrir o caminho no app de mapas, logo abaixo.
             </AppText>
           ) : null}
         </Card>
@@ -262,7 +260,7 @@ export default function RouteScreen() {
         variant="ghost"
         icon="navigate"
         onPress={openExternal}
-        accessibilityHint="Abre o Google Maps com o caminho a pé"
+        accessibilityHint="Abre o destino no app de mapas do celular"
       />
     </Screen>
   )

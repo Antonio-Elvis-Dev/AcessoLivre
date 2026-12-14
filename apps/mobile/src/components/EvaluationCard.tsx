@@ -1,5 +1,6 @@
 import { Image, StyleSheet, View } from 'react-native'
 import { CATEGORIES, type EvaluationView, type VoteType } from '@acessolivre/shared'
+import { resolvePhotoUrl } from '../services/api'
 import { spacing, useTheme } from '../theme'
 import { timeAgo } from '../utils/geo'
 import { AppText } from './AppText'
@@ -46,7 +47,7 @@ export function EvaluationCard({
           {e.photos.map((p, i) => (
             <Image
               key={p.id}
-              source={{ uri: p.url }}
+              source={{ uri: resolvePhotoUrl(p.url) }}
               style={styles.photo}
               accessible
               accessibilityHint="Foto do local enviada junto com a avaliação"

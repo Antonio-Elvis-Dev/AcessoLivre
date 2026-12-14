@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useMutation } from '@tanstack/react-query'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { registerSchema } from '@acessolivre/shared'
@@ -12,10 +12,13 @@ import { api } from '../src/services/api'
 import { useAuth } from '../src/store/auth'
 import { spacing, TOUCH_MIN, useTheme } from '../src/theme'
 import { fieldErrors } from '../src/utils/form'
+import { safeNext } from '../src/utils/next'
 
 export default function RegisterScreen() {
   const { colors } = useTheme()
   const signIn = useAuth((s) => s.signIn)
+  const { next } = useLocalSearchParams<{ next?: string }>()
+  const target = safeNext(next)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -28,6 +31,7 @@ export default function RegisterScreen() {
       await signIn(token, user)
       router.dismissAll()
       router.replace('/')
+      if (target) router.push(target)
     },
   })
 
@@ -113,7 +117,11 @@ export default function RegisterScreen() {
           onPress={submit}
         />
       </View>
-      <Button label="Já tenho conta" variant="ghost" onPress={() => router.replace('/login')} />
+      <Button
+        label="Já tenho conta"
+        variant="ghost"
+        onPress={() => router.replace({ pathname: '/login', params: next ? { next } : {} })}
+      />
     </Screen>
   )
 }
